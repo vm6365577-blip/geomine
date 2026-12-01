@@ -59,6 +59,16 @@ def test_monotone_model_never_lowers_score_when_a_proxy_increases():
         assert (m.predict_proba(up)[:, 1] >= m.predict_proba(base)[:, 1] - 1e-9).all()
 
 
+def test_training_rows_ignore_test_fold_labels():
+    # A test-fold deposit right next to the training block must not hide training cells.
+    g = pd.DataFrame({"row": [0] * 6, "col": [0, 1, 2, 3, 4, 5]})
+    y = np.array([0, 0, 0, 0, 0, 1])  # deposit at col 5 sits in the test fold
+    tr = np.array([0, 1, 2, 3])
+    assert V.training_rows(g, y, tr).tolist() == [0, 1, 2, 3]  # col 3 is 2 cells away but kept
+    y[0] = 1  # a training deposit still hides its own unlabelled neighbours
+    assert V.training_rows(g, y, tr).tolist() == [0, 3]
+
+
 def test_feature_columns_drop_duplicate_layer():
     f = pd.DataFrame(columns=["cell_id", "source__S4_x", "deposition__T1A_x", "pathway__P1_x"])
     assert M.feature_columns(f) == ["source__S4_x", "pathway__P1_x"]

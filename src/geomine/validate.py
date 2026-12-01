@@ -63,7 +63,7 @@ def folds(grid: pd.DataFrame, y: np.ndarray, spatial: bool = True):
     return list(StratifiedKFold(N_FOLDS, shuffle=True, random_state=0).split(grid, y))
 
 
-def cross_validate(f, grid, y, scorers: dict, splits) -> tuple[pd.DataFrame, dict, dict]:
+def cross_validate(y, scorers: dict, splits) -> tuple[pd.DataFrame, dict, dict]:
     """scorers: name -> fn(train_idx) returning scores for all cells.
     Returns per-fold metrics, pooled out-of-fold within-fold percentiles, and the
     per-fold full-region percentiles (for uncertainty)."""
@@ -80,9 +80,15 @@ def cross_validate(f, grid, y, scorers: dict, splits) -> tuple[pd.DataFrame, dic
     return pd.DataFrame(rows), oof, full
 
 
-def ml_scorer(make, X, y, keep):
+def training_rows(grid: pd.DataFrame, y: np.ndarray, tr: np.ndarray) -> np.ndarray:
+    """Training rows of one fold. The near-deposit mask uses only this fold's training
+    labels, so no test-block deposit can shape the training set (leakage rule 4)."""
+    return tr[M.training_mask(grid.iloc[tr], y[tr])]
+
+
+def ml_scorer(make, X, y, grid):
     def fit_predict(tr):
-        tr = tr[keep[tr]]
+        tr = training_rows(grid, y, tr)
         return make().fit(X[tr], y[tr]).predict_proba(X)[:, 1]
     return fit_predict
 
@@ -97,7 +103,7 @@ def run():
     ga = pd.read_parquet(PROC / "ga_maps.parquet")
     y = pd.read_parquet(PROC / "labels.parquet").label.to_numpy()
     assert (f.cell_id.values == g.cell_id.values).all()
-    keep = M.training_mask(g, y)
+    keep = M.training_mask(g, y)  # all labels: only for the final models, never inside CV
 
     cols = M.feature_columns(f)
     cols_ablate = M.feature_columns(f, M.EXPLORATION_BIASED)
@@ -108,24 +114,24 @@ def run():
 
     scorers = {
         "baseline": fixed_scorer(base),
-        "logreg": ml_scorer(M.make_lr, X, y, keep),
-        "gboost": ml_scorer(M.make_hgb, X, y, keep),
-        "gboost_mono": ml_scorer(M.make_hgb_mono, X, y, keep),
+        "logreg": ml_scorer(M.make_lr, X, y, g),
+        "gboost": ml_scorer(M.make_hgb, X, y, g),
+        "gboost_mono": ml_scorer(M.make_hgb_mono, X, y, g),
         "ga_comprehensive": fixed_scorer(ga.ga_comprehensive_final),
         "ga_coverage": fixed_scorer(ga.ga_coverage_final),
         # honesty checks
         "baseline_no_explored_proxies": fixed_scorer(base_ablate),
-        "logreg_no_explored_proxies": ml_scorer(M.make_lr, Xa, y, keep),
-        "gboost_mono_no_explored_proxies": ml_scorer(M.make_hgb_mono, Xa, y, keep),
+        "logreg_no_explored_proxies": ml_scorer(M.make_lr, Xa, y, g),
+        "gboost_mono_no_explored_proxies": ml_scorer(M.make_hgb_mono, Xa, y, g),
     }
     for k in M.COMPONENTS:  # component ablation: what is lost without each ingredient
         idx = [i for i, c in enumerate(cols) if M.component_of(c) != k]
-        scorers[f"logreg_without_{k}"] = ml_scorer(M.make_lr, X[:, idx], y, keep)
+        scorers[f"logreg_without_{k}"] = ml_scorer(M.make_lr, X[:, idx], y, g)
 
     spatial = folds(g, y, spatial=True)
-    per_fold, oof, full = cross_validate(f, g, y, scorers, spatial)
-    rnd_fold, rnd_oof, _ = cross_validate(f, g, y, {k: scorers[k] for k in M.MODELS},
-                                          folds(g, y, spatial=False))
+    per_fold, oof, full = cross_validate(y, scorers, spatial)
+    rnd_fold, rnd_oof, _ = cross_validate(y, {k: scorers[k] for k in M.MODELS},
+                                    folds(g, y, spatial=False))
 
     table = []
     for name, s in oof.items():

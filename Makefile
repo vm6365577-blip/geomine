@@ -1,8 +1,15 @@
 PY ?= .venv/bin/python
 
-.PHONY: all data models test
+.PHONY: all setup data models test
 
-all: data models
+all: setup data models
+
+# Python 3.12 venv with pinned libraries (rasterio/pyogrio wheels bundle GDAL >= 3.7)
+setup: .venv/.installed
+.venv/.installed: requirements.txt
+	uv venv -q --python 3.12 .venv
+	uv pip install -q --python .venv -r requirements.txt
+	touch $@
 
 # Part 1: raw downloads -> inventory, grid, labels
 data:
@@ -16,6 +23,7 @@ data:
 # Part 3: baseline + ML models, 50 km spatial block CV, scores and validation reports
 models:
 	$(PY) -W ignore -m src.geomine.validate
+	$(PY) -m src.geomine.explain
 
 test:
 	$(PY) -m pytest -q
