@@ -1,0 +1,32 @@
+code,component,column,description,geophysics,ga_weight,in_coverage
+d1a,energy,energy__D1A_a_and_high_temperature_i_type_fe,D1a: A- and high-temperature I-type felsic intrusive and volcanic rocks; 10 km buffer,False,0.192,False
+d1b,energy,energy__D1B_a_and_high_temp_i_type_felsic_in,D1b: A- and high-temp I-type felsic intrusive and volcanic rocks; 30 km buffer,False,0.128,False
+d1c,energy,energy__D1C_other_i_type_intrusive_10_km_buf,D1c Other I-type intrusive (10 km Buffer),False,0.064,False
+d2a,energy,energy__D2A_mafic_ultramafic_intrusive_and_e,D2a: Mafic-ultramafic intrusive and extrusive igneous rocks (abundant); 10 km buffer,False,0.384,False
+d2b,energy,energy__D2B_mafic_ultramafic_intrusive_and_e,D2b: Mafic-ultramafic intrusive and extrusive igneous rocks (minor); 10 km buffer,False,0.128,False
+d2c,energy,energy__D2C_mafic_ultramafic_intrusive_and_e,D2c: Mafic-ultramafic intrusive and extrusive igneous rocks (abundant); 30 km buffer,False,0.256,False
+d2d,energy,energy__D2D_mafic_ultramafic_intrusive_and_e,D2d: Mafic-ultramafic intrusive and extrusive igneous rocks (minor); 30 km buffer,False,0.064,False
+d3,energy,energy__D3_mafic_intrusive_complexes_in_cru,Mafic intrusive complexes in crust and/or underplates,True,0.06,True
+p1,pathway,pathway__P1_faults_2_5_km_buffer,Faults; 2.5 km buffer,False,0.28,False
+p2a,pathway,pathway__P2A_crustal_domain_boundaries_75_km,P2a: Crustal domain boundaries; 75 km buffer (hanging wall),True,0.32,True
+p2b,pathway,pathway__P2B_crustal_domain_boundaries_10_km,P2b: Crustal domain boundaries; 10 km buffer (footwall),True,0.12,True
+p3,pathway,pathway__P3_lithospheric_block_boundary_zone,Lithospheric block boundary zones,True,0.16,True
+p4,pathway,pathway__P4_fluid_and_or_melt_pathways_mappe,Fluid and/or melt pathways mapped by high-conductivity zones in crust,True,0.105,True
+s1b,source,source__S1B_evaporite_bearing_rocks_no_buffe,S1b: Evaporite-bearing rocks; no buffer,False,0.256,False
+s2,source,source__S2_i_and_a_type_felsic_igneous_rock,I- and A-type felsic igneous rocks; 5 km buffer,False,0.192,False
+s3a,source,source__S3A_mafic_ultramafic_igneous_rocks_a,S3a: Mafic-ultramafic igneous rocks (abundant); 5 km buffer,False,0.384,False
+s3b,source,source__S3B_mafic_ultramafic_igneous_rocks_m,S3b: Mafic-ultramafic igneous rocks (minor); 5 km buffer,False,0.128,False
+s4,source,source__S4_fe_oxide_rich_meta_sedimentary_r,"Fe-oxide-rich (meta)sedimentary rocks incl. BIF, epigenetic ironstones, magnetic rocks, hematitic rocks",False,0.336,False
+s5,source,source__S5_na_and_na_ca_regional_alteration,"Na- and Na-Ca regional alteration zones, affecting any host rock type including mafic igneous; (20km buffer)",False,0.315,False
+s6,source,source__S6_metasomatised_lithospheric_mantl,Metasomatised lithospheric mantle,True,0.105,True
+t1a,deposition,deposition__T1A_pre_or_syn_iocg_iron_oxide_rich,T1a: Pre- or syn-IOCG iron oxide-rich rocks,False,0.12,False
+t1b1,deposition,deposition__T1B1_magnetite_rich_rocks_magnetic_0,T1b1: Magnetite-rich rocks - magnetic (>0.030 SI) and dense (>2.80 g/cm),True,0.3,True
+t1b2,deposition,deposition__T1B2_magnetite_rich_rocks_magnetic_0,T1b2: Magnetite-rich rocks - magnetic (0.026-0.030 SI) and dense (>2.80 g/cm),True,0.25,True
+t1b3,deposition,deposition__T1B3_magnetite_rich_rocks_magnetic_0,T1b3: Magnetite-rich rocks - magnetic (0.022-0.026 SI) and dense (>2.80 g/cm),True,0.2,True
+t1b4,deposition,deposition__T1B4_magnetite_rich_rocks_magnetic_0,T1b4: Magnetite-rich rocks - magnetic (0.018-0.022SI) and dense (>2.80 g/cm),True,0.15,True
+t1c1,deposition,deposition__T1C1_hematite_rich_rocks_low_magnetic,T1c1: Hematite-rich rocks - low magnetic sus. (<0.01 SI) and dense (>2.85 g/cm),True,0.4,True
+t1c2,deposition,deposition__T1C2_hematite_rich_rocks_low_magnetic,T1c2: Hematite-rich rocks - low magnetic sus. (<0.01 SI) and dense (2.84-2.85g/cm),True,0.35,True
+t1c3,deposition,deposition__T1C3_hematite_rich_rocks_low_magnetic,T1c3: Hematite-rich rocks - low magnetic sus. (<0.01 SI) and dense (2.83-2.84 g/cm),True,0.3,True
+t1c4,deposition,deposition__T1C4_hematite_rich_rocks_low_magnetic,T1c4 Hematite-rich rocks - low magnetic sus. (<0.01 SI) and dense (2.82-2.83 g/cm),True,0.25,True
+t2,deposition,deposition__T2_spatial_intersection_between_t1c,"Spatial intersection between T1c hematite and T1b magnetite projected areas, each buffered 500 m",True,0.45,True
+t3,deposition,deposition__T3_potassic_alteration_k_feldspar_b,"Potassic alteration (K-feldspar, biotite, sericite)",False,0.315,False

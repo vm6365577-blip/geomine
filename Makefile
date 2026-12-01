@@ -11,6 +11,7 @@ data:
 	$(PY) -m src.geomine.grid
 	$(PY) -W ignore -m src.geomine.labels
 	$(PY) scripts/plot_labels.py
+	$(PY) -m src.geomine.features
 
 test:
 	$(PY) -m pytest -q
