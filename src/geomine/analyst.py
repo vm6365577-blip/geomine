@@ -24,7 +24,7 @@ def load_env(path=ROOT / ".env") -> None:
         for line in path.read_text().splitlines():
             key, sep, value = line.partition("=")
             if sep and key.strip() and not key.lstrip().startswith("#"):
-                os.environ.setdefault(key.strip(), value.strip())
+                os.environ.setdefault(key.strip(), value.strip().strip("\"'"))  # KEY="x" means x, as in Docker
 
 
 load_env()

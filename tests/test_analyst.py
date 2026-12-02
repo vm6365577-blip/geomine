@@ -93,12 +93,15 @@ def test_whole_question_has_a_deadline(client, monkeypatch):
 
 def test_env_file_is_parsed_not_executed(tmp_path, monkeypatch):
     env = tmp_path / ".env"
-    env.write_text("# comment\nGM_A= spaced value \nGM_B=from_file\n$(echo nope)\n")
+    env.write_text("# comment\nGM_A= spaced value \nGM_B=from_file\nGM_C=\"quoted\"\nGM_D='single'\n$(echo nope)\n")
     monkeypatch.setenv("GM_B", "from_shell")
-    monkeypatch.delenv("GM_A", raising=False)
+    for k in ("GM_A", "GM_C", "GM_D"):
+        monkeypatch.delenv(k, raising=False)
     analyst.load_env(env)
     assert analyst.os.environ["GM_A"] == "spaced value" and analyst.os.environ["GM_B"] == "from_shell"
-    monkeypatch.delenv("GM_A")
+    assert analyst.os.environ["GM_C"] == "quoted" and analyst.os.environ["GM_D"] == "single"  # quotes dropped, as Docker does
+    for k in ("GM_A", "GM_C", "GM_D"):
+        monkeypatch.delenv(k)
 
 
 def test_each_llm_request_gets_only_the_time_left(monkeypatch):
