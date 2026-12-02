@@ -6,8 +6,8 @@ Baseline (no training, no deposit knowledge):
   Equal proxy weights on purpose: GA's weights were tuned while building GA's map,
   which was made with knowledge of the deposits.
 
-Data-driven: logistic regression (main, exactly decomposable) and gradient boosting
-(contrast), trained positive-vs-unlabelled. Unlabelled cells within BUFFER_CELLS of a
+Data-driven: monotone gradient boosting (main model), plus plain gradient boosting and
+logistic regression as contrasts, all trained positive-vs-unlabelled. Unlabelled cells within BUFFER_CELLS of a
 deposit are left out of training: they may be unmapped extensions, not barren ground.
 """
 from pathlib import Path

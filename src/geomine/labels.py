@@ -23,8 +23,8 @@ XLSX = ROOT / "data/raw/149917_01_1.xlsx"
 IOCG = "Iron oxide copper-gold"
 
 
-def build() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """Returns (deposits kept, per-cell labels, filter counts)."""
+def build() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Returns (deposits kept, per-cell labels, filter counts, all IOCG deposits incl. outside the grid)."""
     counts = []
     log = lambda step, n: counts.append({"step": step, "count": int(n)})  # noqa: E731
 
@@ -46,6 +46,9 @@ def build() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     d["label_source"] = np.where(principal[d.index], "principal", "related")
     log("4. + IOCG in a later deposit group", len(d))
 
+    # Every IOCG deposit, even outside the grid: the API keeps targets away from all of them.
+    all_known = d[["Deposit", "Longitude", "Latitude"]].set_axis(["name", "lon", "lat"], axis=1)
+
     g = gridmod.load()
     x, y = Transformer.from_crs(gridmod.GEO, gridmod.CRS, always_xy=True).transform(d.Longitude.values, d.Latitude.values)
     d["row"], d["col"] = gridmod.locate(g.attrs["x0"], g.attrs["y0"], x, y, g.attrs["cell_m"])
@@ -62,11 +65,13 @@ def build() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     labels = g[["cell_id"]].merge(per_cell, on="cell_id", how="left")
     labels["label"] = labels.n_deposits.notna().astype("int8")
     labels["n_deposits"] = labels.n_deposits.fillna(0).astype("int16")
-    return deposits, labels, pd.DataFrame(counts)
+    return deposits, labels, pd.DataFrame(counts), all_known
 
 
 if __name__ == "__main__":
-    deposits, labels, counts = build()
+    deposits, labels, counts, all_known = build()
+    (ROOT / "data/processed").mkdir(parents=True, exist_ok=True)
+    all_known.to_parquet(ROOT / "data/interim/deposits_iocg_all.parquet", index=False)
     deposits.to_parquet(ROOT / "data/interim/deposits_iocg.parquet", index=False)
     labels.to_parquet(ROOT / "data/processed/labels.parquet", index=False)
     counts.to_csv(ROOT / "reports/label_counts.csv", index=False)
