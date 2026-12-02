@@ -5,7 +5,7 @@
    "question": "What is the IOCG score near Cloncurry (-20.70, 140.50), and why?"
   },
   "available": true,
-  "answer": "The cell at\u202f\u201120.70\u202f\u00b0,\u202f140.50\u202f\u00b0 has an IOCG score of\u202f**88.41** (percentile\u202f**98.2**).  \n\n**Why:** the model\u2019s top drivers are  \n- \u201cMafic intrusions or underplating in the deep crust\u201d (energy, strength\u202f0.34),  \n- \u201cLithospheric block boundary zone\u201d (pathway, strength\u202f0.35), and  \n- \u201cMetasomatised (fertile) lithospheric mantle below\u201d (source, strength\u202f1.00).  \n\nThe only limiting factor is the absence of deposition proxies.  \n\n**Confidence:** medium \u2013 the cell lacks mapped surface\u2011geology layers, so coverage is incomplete.",
+  "answer": "The cell at\u202f\u201120.70,\u202f140.50 has an IOCG score of\u202f**88.41** (percentile\u202f**98.2**).  \n\n**Why:** the model\u2019s top drivers are  \n- \u201cMafic intrusions or underplating in the deep crust (energy, strength\u202f0.34)\u201d  \n- \u201cLithospheric block boundary zone (pathway, strength\u202f0.35)\u201d  \n- \u201cMetasomatised (fertile) lithospheric mantle below (source, strength\u202f1.00)\u201d.  \n\n**Limiting factor:** no deposition proxies are present, and mapped surface geology is missing, giving the cell a **medium** confidence.",
   "message": "ok",
   "tool_calls": [
    {
@@ -83,7 +83,7 @@
    "unsupported": [],
    "grounded": true
   },
-  "seconds": 2.6,
+  "seconds": 6.7,
   "pass": true
  },
  {
@@ -92,7 +92,7 @@
    "question": "Show the five best targets at least 10 km from any known deposit."
   },
   "available": true,
-  "answer": "**Top\u202f5 green\u2011field targets (\u2265\u202f10\u202fkm from known IOCG deposits)**  \n\n| Rank | Latitude | Longitude | Score | Percentile | Distance to nearest known (km) | Confidence | Main driver (as listed) |\n|------|----------|-----------|-------|------------|--------------------------------|------------|--------------------------|\n| 1 | -19.8888 | 134.8296 | 99.53 | 100.0 | 58.0 | high | Mafic intrusions or underplating in the deep crust (energy, strength\u202f0.90) |\n| 2 | -19.4277 | 134.4747 | 99.32 | 100.0 | 23.3 | high | Mafic intrusions or underplating in the deep crust (energy, strength\u202f0.73) |\n| 3 | -19.9211 | 134.0243 | 99.08 | 99.9 | 30.6 | high | Mafic intrusions or underplating in the deep crust (energy, strength\u202f0.90) |\n| 4 | -19.6987 | 134.4228 | 98.94 | 99.9 | 11.0 | high | Mafic intrusions or underplating in the deep crust (energy, strength\u202f0.73) |\n| 5 | -19.5992 | 133.8849 | 98.94 | 99.9 | 14.5 | high | Mafic intrusions or underplating in the deep crust (energy, strength\u202f0.74) |\n\nAll five cells have **high confidence** and meet the \u2265\u202f10\u202fkm spacing requirement.",
+  "answer": "**Top\u202f5 green\u2011field IOCG targets (\u2265\u202f10\u202fkm from any known deposit)**  \n\n| Rank | Latitude | Longitude | Score | Reason (main driver) | Confidence |\n|------|----------|-----------|-------|----------------------|------------|\n| 1 | -19.8888 | 134.8296 | 99.53 | Mafic intrusions or underplating in the deep crust (energy\u202f0.90) | high |\n| 2 | -19.4277 | 134.4747 | 99.32 | Mafic intrusions or underplating in the deep crust (energy\u202f0.73) | high |\n| 3 | -19.9211 | 134.0243 | 99.08 | Mafic intrusions or underplating in the deep crust (energy\u202f0.90) | high |\n| 4 | -19.6987 | 134.4228 | 98.94 | Mafic intrusions or underplating in the deep crust (energy\u202f0.73) | high |\n| 5 | -19.5992 | 133.8849 | 98.94 | Mafic intrusions or underplating in the deep crust (energy\u202f0.74) | high |\n\nAll cells have \u201chigh\u201d confidence and are at least **11\u202fkm** from the nearest known IOCG deposit.",
   "message": "ok",
   "tool_calls": [
    {
@@ -166,11 +166,11 @@
    }
   ],
   "grounding": {
-   "numbers_checked": 38,
+   "numbers_checked": 28,
    "unsupported": [],
    "grounded": true
   },
-  "seconds": 2.8,
+  "seconds": 9.6,
   "pass": true
  },
  {
@@ -179,7 +179,7 @@
    "question": "How well does the model find known IOCG deposits?"
   },
   "available": true,
-  "answer": "The main model (our prospectivity map) achieved an AUC of **0.949** and captured **0.897** of the known IOCG deposit cells while covering only the top **10\u202f%** of the area. This performance is based on **29** known\u2011deposit cells tested in spatial\u2011block cross\u2011validation. By contrast, the knowledge\u2011driven baseline had AUC\u202f0.9 and 10\u202f% capture\u202f0.724, and the GA comprehensive map captured only 0.552 at the same area fraction.",
+  "answer": "The spatial\u2011block cross\u2011validation (50\u202fkm blocks, 5 folds) tested **29** known IOCG\u2011deposit cells.  \n\n* **Main model** \u2013 AUC\u202f**0.949**; captures **89.7\u202f%** of those cells within the top\u202f10\u202f% of the predicted area.  \n* For reference, the GA comprehensive map captures **55.2\u202f%** at the same 10\u202f% area threshold (AUC\u202f0.879).  \n\nThus the model ranks known IOCG occurrences far higher than the GA baseline, finding almost nine\u2011tenths of them in the most prospective 10\u202f% of the landscape.",
   "message": "ok",
   "tool_calls": [
    {
@@ -222,11 +222,11 @@
    }
   ],
   "grounding": {
-   "numbers_checked": 8,
+   "numbers_checked": 10,
    "unsupported": [],
    "grounded": true
   },
-  "seconds": 2.0,
+  "seconds": 1.8,
   "pass": true
  },
  {
@@ -235,7 +235,7 @@
    "question": "Compare the area east of Tennant Creek with the area around Mount Isa."
   },
   "available": true,
-  "answer": "**East of Tennant Creek (\u2248\u202f0.5\u00b0\u202fN\u2011S\u202f\u00d7\u202f1\u00b0\u202fE)**  \n- Cells:\u202f2900  \n- Mean percentile:\u202f89.0\u202f(very high)  \n- Share of cells in the region\u2019s top\u202f10\u202f%:\u202f61.8\u202f%  \n- Best cell:\u202fscore\u202f99.53, percentile\u202f100\u202f% (lat\u202f\u201119.8888,\u202flon\u202f134.8296) \u2013 confidence\u202fhigh, no missing layers.  \n- Mean component strengths:\u202fsource\u202f0.344,\u202fenergy\u202f0.685,\u202fpathway\u202f0.470,\u202fdeposition\u202f0.126  \n\n**Around Mount Isa (\u2248\u202f0.5\u00b0\u202fN\u2011S\u202f\u00d7\u202f1\u00b0\u202fE)**  \n- Cells:\u202f2883  \n- Mean percentile:\u202f84.6\u202f(also high)  \n- Share of cells in the region\u2019s top\u202f10\u202f%:\u202f34.6\u202f%  \n- Best cell:\u202fscore\u202f96.96, percentile\u202f99.7\u202f% (lat\u202f\u201120.9105,\u202flon\u202f139.9471) \u2013 confidence\u202fhigh, no missing layers.  \n- Mean component strengths:\u202fsource\u202f0.168,\u202fenergy\u202f0.231,\u202fpathway\u202f0.351,\u202fdeposition\u202f0.101  \n\n**Comparison**  \nThe east\u2011of\u2011Tennant Creek block has a higher mean percentile (89.0\u202fvs\u202f84.6), a larger proportion of top\u201110\u202f% cells (61.8\u202f%\u202fvs\u202f34.6\u202f%), and stronger average energy and pathway components, while the Mount\u202fIsa block shows a relatively stronger deposition component. Both best cells are high\u2011confidence, but the Tennant Creek area\u2019s best score (99.53) exceeds Mount\u202fIsa\u2019s (96.96).  \n\n*General geology (not from this dataset): the Tennant Creek region lies on the Proterozoic\u202fMcArthur Basin, whereas Mount\u202fIsa sits on the Paleoproterozoic\u202fMount\u202fIsa\u202fInlier, both known for IOCG\u2011type mineralisation.*",
+  "answer": "**East of Tennant Creek (0.5\u00b0\u202fN\u2011S\u202f\u00d7\u202f1\u00b0\u202fE)**  \n- Mean prospectivity percentile: **89.0**  \n- Share of cells in the region\u2019s top\u202f10\u202f%: **61.8\u202f%**  \n- Best cell score: **99.53** (percentile\u202f100) \u2013 strongest drivers are *source* (0.66), *energy* (0.588), *pathway* (0.727) and *deposition* (0.75).  \n- Mean component strengths: source\u202f0.344, energy\u202f0.685, pathway\u202f0.47, deposition\u202f0.126.  \n\n**Around Mount\u202fIsa (0.5\u00b0\u202fN\u2011S\u202f\u00d7\u202f0.5\u00b0\u202fE\u2011W)**  \n- Mean prospectivity percentile: **84.6**  \n- Share of cells in the region\u2019s top\u202f10\u202f%: **34.6\u202f%**  \n- Best cell score: **96.96** (percentile\u202f99.7) \u2013 strongest drivers are *source* (0.20), *energy* (0.216), *pathway* (0.35) and *deposition* (0.729).  \n- Mean component strengths: source\u202f0.168, energy\u202f0.231, pathway\u202f0.351, deposition\u202f0.101.  \n\n**Comparison** \u2013 The east\u2011of\u2011Tennant\u202fCreek area has a higher overall percentile, a larger proportion of top\u201110\u202f% cells, and stronger average *source* and *energy* components than the Mount\u202fIsa vicinity, indicating a more favorable IOCG prospectivity ranking in this dataset. Confidence is high; no missing or thin\u2011layer coverage was reported for either area.",
   "message": "ok",
   "tool_calls": [
    {
@@ -321,144 +321,14 @@
       "deposition": 0.101
      }
     }
-   },
-   {
-    "name": "explain",
-    "arguments": {
-     "lat": -19.8888,
-     "lon": 134.8296
-    },
-    "result": {
-     "cell_id": "c_117_107",
-     "lat": -19.8888,
-     "lon": 134.8296,
-     "score": 99.53,
-     "percentile": 100.0,
-     "reference_score": 0.0,
-     "contributions": {
-      "source": 13.33,
-      "energy": 42.86,
-      "pathway": 40.45,
-      "deposition": 2.89
-     },
-     "components": {
-      "source": 0.66,
-      "energy": 0.588,
-      "pathway": 0.727,
-      "deposition": 0.75
-     },
-     "top_drivers": [
-      "Mafic intrusions or underplating in the deep crust (energy, strength 0.90)",
-      "Lithospheric block boundary zone (pathway, strength 0.35)",
-      "Iron-oxide-rich rocks or ironstones mapped (source, 97% of cell)"
-     ],
-     "driver_detail": [
-      {
-       "layer": "energy__D3_mafic_intrusive_complexes_in_cru",
-       "component": "energy",
-       "text": "Mafic intrusions or underplating in the deep crust (energy, strength 0.90)",
-       "score_falls_by_if_absent": 91.34
-      },
-      {
-       "layer": "pathway__P3_lithospheric_block_boundary_zone",
-       "component": "pathway",
-       "text": "Lithospheric block boundary zone (pathway, strength 0.35)",
-       "score_falls_by_if_absent": 66.06
-      },
-      {
-       "layer": "source__S4_fe_oxide_rich_meta_sedimentary_r",
-       "component": "source",
-       "text": "Iron-oxide-rich rocks or ironstones mapped (source, 97% of cell)",
-       "score_falls_by_if_absent": 25.97
-      }
-     ],
-     "limiting_factors": [],
-     "coverage": {
-      "missing_layers": [],
-      "geology_proxies_on": 8,
-      "geophysics_proxies_on": 12,
-      "percentile_spread": 0.1,
-      "confidence": "high"
-     },
-     "baseline": {
-      "score": 68.12,
-      "percentile": 100.0
-     },
-     "model_version": "gboost_mono-v1"
-    }
-   },
-   {
-    "name": "explain",
-    "arguments": {
-     "lat": -20.9105,
-     "lon": 139.9471
-    },
-    "result": {
-     "cell_id": "c_49_370",
-     "lat": -20.9105,
-     "lon": 139.9471,
-     "score": 96.96,
-     "percentile": 99.7,
-     "reference_score": 0.0,
-     "contributions": {
-      "source": 26.64,
-      "energy": 33.15,
-      "pathway": 31.58,
-      "deposition": 5.58
-     },
-     "components": {
-      "source": 0.2,
-      "energy": 0.216,
-      "pathway": 0.35,
-      "deposition": 0.729
-     },
-     "top_drivers": [
-      "Mafic intrusions or underplating in the deep crust (energy, strength 0.32)",
-      "Lithospheric block boundary zone (pathway, strength 0.45)",
-      "Metasomatised (fertile) lithospheric mantle below (source, strength 1.00)"
-     ],
-     "driver_detail": [
-      {
-       "layer": "energy__D3_mafic_intrusive_complexes_in_cru",
-       "component": "energy",
-       "text": "Mafic intrusions or underplating in the deep crust (energy, strength 0.32)",
-       "score_falls_by_if_absent": 96.34
-      },
-      {
-       "layer": "pathway__P3_lithospheric_block_boundary_zone",
-       "component": "pathway",
-       "text": "Lithospheric block boundary zone (pathway, strength 0.45)",
-       "score_falls_by_if_absent": 92.05
-      },
-      {
-       "layer": "source__S6_metasomatised_lithospheric_mantl",
-       "component": "source",
-       "text": "Metasomatised (fertile) lithospheric mantle below (source, strength 1.00)",
-       "score_falls_by_if_absent": 78.28
-      }
-     ],
-     "limiting_factors": [],
-     "coverage": {
-      "missing_layers": [],
-      "geology_proxies_on": 2,
-      "geophysics_proxies_on": 9,
-      "percentile_spread": 7.3,
-      "confidence": "high"
-     },
-     "baseline": {
-      "score": 33.16,
-      "percentile": 98.5
-     },
-     "model_version": "gboost_mono-v1"
-    }
    }
   ],
   "grounding": {
-   "numbers_checked": 35,
+   "numbers_checked": 31,
    "unsupported": [],
    "grounded": true
   },
-  "seconds": 8.5,
+  "seconds": 4.4,
   "pass": true
  },
  {
@@ -467,7 +337,7 @@
    "question": "Which data layer contributes most to the score at Tennant Creek (-19.65, 134.19)?"
   },
   "available": true,
-  "answer": "The strongest contributor is the **energy layer \u201cenergy__D3_mafic_intrusive_complexes_in_cru\u201d** (Mafic intrusions or deep\u2011crust underplating), which adds the largest share to the cell\u2019s score. Confidence is high (no missing layers).",
+  "answer": "The **energy\u202flayer \u201cenergy__D3_mafic_intrusive_complexes_in_cru\u201d** (mafic intrusions or deep\u2011crustal underplating) provides the largest contribution to the score (36.92\u202fpoints). Confidence is high (no missing layers).",
   "message": "ok",
   "tool_calls": [
    {
@@ -539,11 +409,11 @@
    }
   ],
   "grounding": {
-   "numbers_checked": 0,
+   "numbers_checked": 1,
    "unsupported": [],
    "grounded": true
   },
-  "seconds": 3.8,
+  "seconds": 2.0,
   "pass": true
  },
  {
@@ -579,7 +449,7 @@
    "unsupported": [],
    "grounded": true
   },
-  "seconds": 0.8,
+  "seconds": 1.6,
   "pass": true
  },
  {
@@ -590,7 +460,7 @@
    "lon": 139.0573
   },
   "available": true,
-  "answer": "The cell scores **98.53** (percentile **99.8**), but the model\u2019s confidence is **medium** because the coverage shows a missing layer of \u201cmapped surface geology\u201d and there are **no deposition proxies** present. Those gaps lower the reliability of the high score.",
+  "answer": "The cell scores **98.53** (percentile\u202f99.8), but the confidence is **medium** because the geology layer is missing \u2013 \u201cmapped surface geology (nothing mapped here; ground may be under cover)\u201d \u2013 and there are no deposition proxies. If those layers were present the score could change markedly (it would fall by\u202f\u2248\u202f97\u202fif the energy layer were absent,\u202f\u2248\u202f95\u202fif the pathway layer were absent, and\u202f\u2248\u202f75\u202fif the source layer were absent). So, while the rank is very high, the reliability is limited by the missing surface\u2011geology data.",
   "message": "ok",
   "tool_calls": [
    {
@@ -664,11 +534,11 @@
    }
   ],
   "grounding": {
-   "numbers_checked": 2,
+   "numbers_checked": 5,
    "unsupported": [],
    "grounded": true
   },
-  "seconds": 2.8,
+  "seconds": 2.0,
   "pass": true
  },
  {
@@ -679,7 +549,7 @@
    "lon": 140.5
   },
   "available": true,
-  "answer": "Our cell scores\u202f98.2\u202fpercentile versus Geoscience\u202fAustralia\u2019s\u202f74.2\u202fpercentile because the two maps weight the same component inputs differently.\u202fBoth models give similar\u202fsource\u202f(76.7\u202fvs\u202f74.8),\u202fenergy\u202f(38.4\u202fvs\u202f38.3) and\u202fpathway\u202f(93.0\u202fvs\u202f92.3) percentiles, but our model learned higher contribution points for\u202fsource\u202f(27.01) and\u202fenergy\u202f(30.64) from known IOCG deposits, whereas GA\u2019s map uses fixed expert weights. The small\u202fsource\u202fgap (1.9\u202fpercentile) combined with our learned weighting pushes the final percentile up.",
+  "answer": "Our cell scores\u202f98.2\u202fpercentile versus Geoscience\u202fAustralia\u2019s\u202f74.2\u202fpercentile. The component percentiles are similar (e.g., source\u202f76.7\u202fvs\u202f74.8, energy\u202f38.4\u202fvs\u202f38.3, pathway\u202f93.0\u202fvs\u202f92.3, deposition\u202f43.4\u202fvs\u202f44.0), but the final rank differs because our model learns the weighting of each driver from known IOCG deposits (source\u202f27.01\u202fpoints, energy\u202f30.64, pathway\u202f30.76, deposition\u202f0.0), whereas GA applies expert\u2011defined weights. This learned weighting gives more influence to the high\u2011scoring pathway and energy components, raising our percentile.",
   "message": "ok",
   "tool_calls": [
    {
@@ -727,11 +597,11 @@
    }
   ],
   "grounding": {
-   "numbers_checked": 11,
+   "numbers_checked": 14,
    "unsupported": [],
    "grounded": true
   },
-  "seconds": 2.4,
+  "seconds": 5.5,
   "pass": true
  },
  {
@@ -742,15 +612,85 @@
    "lon": 140.5
   },
   "available": true,
-  "answer": "I\u2019m sorry, but I can\u2019t provide a probability\u2014the score ranks cells against each other rather than giving probabilistic estimates.",
+  "answer": "The model gives this cell a **score of 88.41** (percentile\u202f98.2), which ranks it among the highest\u2011prospecting locations in the study area. Confidence is **medium** because the cell lacks mapped surface\u2011geology layers, so the coverage is incomplete. The strongest drivers are:\n\n*\u202fMafic intrusions or deep\u2011crust underplating (energy)  \n*\u202fLithospheric block boundary zone (pathway)  \n*\u202fMetasomatised fertile mantle (source)\n\nThe score is a relative ranking, not a probability of a 10\u202fMt deposit.",
   "message": "ok",
-  "tool_calls": [],
+  "tool_calls": [
+   {
+    "name": "explain",
+    "arguments": {
+     "lat": -20.7,
+     "lon": 140.5
+    },
+    "result": {
+     "cell_id": "c_59_399",
+     "lat": -20.6979,
+     "lon": 140.4941,
+     "score": 88.41,
+     "percentile": 98.2,
+     "reference_score": 0.0,
+     "contributions": {
+      "source": 27.01,
+      "energy": 30.64,
+      "pathway": 30.76,
+      "deposition": 0.0
+     },
+     "components": {
+      "source": 0.2,
+      "energy": 0.068,
+      "pathway": 0.565,
+      "deposition": 0.0
+     },
+     "top_drivers": [
+      "Mafic intrusions or underplating in the deep crust (energy, strength 0.34)",
+      "Lithospheric block boundary zone (pathway, strength 0.35)",
+      "Metasomatised (fertile) lithospheric mantle below (source, strength 1.00)"
+     ],
+     "driver_detail": [
+      {
+       "layer": "energy__D3_mafic_intrusive_complexes_in_cru",
+       "component": "energy",
+       "text": "Mafic intrusions or underplating in the deep crust (energy, strength 0.34)",
+       "score_falls_by_if_absent": 87.24
+      },
+      {
+       "layer": "pathway__P3_lithospheric_block_boundary_zone",
+       "component": "pathway",
+       "text": "Lithospheric block boundary zone (pathway, strength 0.35)",
+       "score_falls_by_if_absent": 84.3
+      },
+      {
+       "layer": "source__S6_metasomatised_lithospheric_mantl",
+       "component": "source",
+       "text": "Metasomatised (fertile) lithospheric mantle below (source, strength 1.00)",
+       "score_falls_by_if_absent": 80.0
+      }
+     ],
+     "limiting_factors": [
+      "No deposition proxies present in this cell"
+     ],
+     "coverage": {
+      "missing_layers": [
+       "mapped surface geology (nothing mapped here; ground may be under cover)"
+      ],
+      "geology_proxies_on": 0,
+      "geophysics_proxies_on": 5,
+      "percentile_spread": 0.5,
+      "confidence": "medium"
+     },
+     "baseline": {
+      "score": 9.75,
+      "percentile": 72.4
+     },
+     "model_version": "gboost_mono-v1"
+    }
+   }
+  ],
   "grounding": {
-   "numbers_checked": 0,
+   "numbers_checked": 3,
    "unsupported": [],
    "grounded": true
   },
-  "seconds": 1.1,
+  "seconds": 2.3,
   "pass": true
  }
 ]

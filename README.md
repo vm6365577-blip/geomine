@@ -17,11 +17,13 @@ cp .env.example .env      # optional: add LLM_API_KEY to switch on the AI analys
 make serve                # map at http://localhost:8000, API docs at http://localhost:8000/docs
 ```
 
-Or with Docker, which builds the data on its first start and reuses it afterwards:
+Or with Docker, which builds the data on its first start (about 9 minutes) and reuses it afterwards:
 
 ```bash
 docker compose up         # same map and API at http://localhost:8000
 ```
+
+On Windows, use Docker Desktop with the command above, or run the `make` steps inside WSL. The Makefile expects a Unix shell, so it does not run in plain PowerShell or CMD. Windows line endings from a Git checkout are fine: the image builds and all tests pass with them.
 
 The app works fully without an LLM key. Only the analyst panel then reports that it is unavailable.
 
@@ -32,7 +34,7 @@ make test                 # 65 tests; they read the built data, so run `make all
 make eval                 # the ten analyst acceptance questions against the live LLM (needs LLM_API_KEY)
 ```
 
-`eval/results.md` holds the latest run: 10 of 10 passed, and 101 of 101 numbers in the answers were traced to a tool result. `eval/README.md` explains how each question is graded and the history of runs.
+`eval/results.md` holds the latest run: 10 of 10 passed, and 99 of 99 numbers in the answers were traced to a tool result. `eval/README.md` explains how each question is graded and the history of runs.
 
 ## Architecture
 

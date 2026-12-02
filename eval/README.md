@@ -35,5 +35,6 @@ The groundedness score is the share of all numbers across the answers that were 
 | 3 | 10/10 | Q9 passed but gave a weak reason. `/compare` now returns each component's score points in our model, and the Q9 rule requires the answer to mention weighting. |
 | 4 | 10/10 | The grounding check got stricter: numbers now come from JSON values, not digits inside keys and IDs. Q9 had called score points "%", so the field was renamed `our_contribution_points`. |
 | 5 | 10/10 | First run through plain `make eval`, which now reads `.env` in Python instead of a shell. Before it, a live answer had said a score "would drop **to** 92.96" when the field meant "by"; the digits were grounded but the meaning was wrong. The field was renamed `score_falls_by_if_absent`. |
+| 6 | 10/10 | Re-run after the UI and README work, no analyst changes: 99 of 99 numbers grounded. Q10 still gives no probability, but now explains the cell first and declines in its last sentence ("a relative ranking, not a probability"), where run 5 declined straight away. Both meet the rule; the order of the answer is not fixed at temperature 0. |
 
 Two grading rules were loosened (Q1 and Q5). In both cases the answer was correct and reworded. Each change is described above so a reviewer can judge it.
