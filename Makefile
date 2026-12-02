@@ -28,6 +28,6 @@ models:
 test:
 	$(PY) -m pytest -q
 
-# Part 5: API on http://localhost:8000 (interactive docs at /docs)
+# API + map on http://localhost:8000 (map at /, interactive API docs at /docs)
 serve:
 	$(PY) -m uvicorn src.geomine.api:app --port 8000

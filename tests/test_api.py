@@ -84,3 +84,31 @@ def test_ask_without_analyst_degrades_gracefully(client):
 def test_targets_avoid_known_deposits_outside_the_grid(client):
     # Osborne sits ~46 km outside the grid; it must still count as a known deposit.
     assert "Osborne" in set(client.app.state.s.dep_names)
+
+
+def test_ui_page_is_served_with_attribution(client):
+    r = client.get("/")
+    assert r.status_code == 200 and "text/html" in r.headers["content-type"]
+    assert "Contains data from Geoscience Australia, licensed under CC BY 4.0." in r.text
+
+
+def test_deposits_geojson_is_lon_lat(client):
+    gj = client.get("/layers/deposits.geojson").json()
+    assert len(gj["features"]) == 47
+    eh = next(f for f in gj["features"] if f["properties"]["name"].startswith("Ernest Henry"))
+    lon, lat = eh["geometry"]["coordinates"]
+    assert abs(lon - 140.7) < 0.2 and abs(lat + 20.4) < 0.2  # GeoJSON order is [lon, lat]
+
+
+def test_targets_bbox_filters_and_validates(client):
+    box = (139.5, -21.5, 141.0, -19.5)
+    t = client.get("/targets", params={"n": 5, "bbox": ",".join(map(str, box))}).json()
+    assert t and all(box[0] <= x["lon"] <= box[2] and box[1] <= x["lat"] <= box[3] for x in t)
+    for bad in ["1,2,3", "a,b,c,d", "141,-21,139,-19"]:
+        assert client.get("/targets", params={"bbox": bad}).status_code == 422
+
+
+def test_ga_layer_is_whole_region_percentile(client):
+    assert "ga_comprehensive" in {l["name"] for l in client.get("/layers").json()}
+    r = client.get("/layers/ga_comprehensive.png")
+    assert r.status_code == 200 and r.content[:4] == b"\x89PNG"

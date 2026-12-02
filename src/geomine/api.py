@@ -7,13 +7,14 @@ import io
 import json
 from contextlib import asynccontextmanager
 from functools import lru_cache
+from pathlib import Path
 
 import matplotlib
 import numpy as np
 import pandas as pd
 from PIL import Image
 from fastapi import FastAPI, HTTPException, Query, Request
-from fastapi.responses import Response
+from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 from pyproj import Transformer
 from rasterio.transform import from_origin
@@ -25,6 +26,7 @@ from .explain import MODEL, MODEL_VERSION, ROOT, Explainer
 from .models import COMPONENTS
 
 ATTRIBUTION = "Contains data from Geoscience Australia, licensed under CC BY 4.0."
+STATIC = Path(__file__).parent / "static"
 WEB = "EPSG:3857"  # layers are rendered in web-map projection so they overlay exactly
 
 
@@ -122,7 +124,15 @@ class State:
         self.ex = ex = Explainer()
         g, s = ex.grid, ex.scores
         self.validation = json.loads((ROOT / "reports/validation.json").read_text())
+        # GA's final map, ranked over the whole region; for display and comparison only, never a model input.
+        ga = pd.read_parquet(ROOT / "data/processed/ga_maps.parquet")
+        assert (ga.cell_id.values == g.cell_id.values).all()
+        s["ga_comprehensive_pct"] = (100 * ga.ga_comprehensive_final.rank(pct=True)).astype("float32").to_numpy()
         dep = pd.read_parquet(ROOT / "data/interim/deposits_iocg_all.parquet")
+        in_grid = set(pd.read_parquet(ROOT / "data/interim/deposits_iocg.parquet").name)
+        self.deposits = {"type": "FeatureCollection", "features": [
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": [float(d.lon), float(d.lat)]},
+             "properties": {"name": d.name, "in_grid": d.name in in_grid}} for d in dep.itertuples()]}
         to_albers = Transformer.from_crs(gridmod.GEO, gridmod.CRS, always_xy=True)
         dx, dy = to_albers.transform(dep.lon.values, dep.lat.values)
         self.dep_names = dep.name.to_numpy()
@@ -211,12 +221,24 @@ def targets(request: Request,
             n: int = Query(10, ge=1, le=50, description="How many targets"),
             min_spacing_km: float = Query(20, ge=0, le=500, description="Minimum distance between targets"),
             min_km_from_known: float = Query(10, ge=0, le=500,
-                                             description="Exclude ground this close to a known IOCG deposit")):
+                                             description="Exclude ground this close to a known IOCG deposit"),
+            bbox: str | None = Query(None, description="Only cells inside west,south,east,north (degrees)",
+                                     examples=["139.5,-21.5,141,-19.5"])):
     """Greedy pick: best remaining cell that is far enough from known deposits and from targets
     already picked. Known deposits are only an output filter here, never a model input."""
     s = st(request)
+    ok = s.km_known >= min_km_from_known
+    if bbox is not None:
+        try:
+            west, south, east, north = (float(v) for v in bbox.split(","))
+        except ValueError:
+            raise HTTPException(422, "bbox must be four numbers: west,south,east,north")
+        if not (west < east and south < north):
+            raise HTTPException(422, "bbox needs west < east and south < north")
+        g = s.ex.grid
+        ok &= g.lon.between(west, east).to_numpy() & g.lat.between(south, north).to_numpy()
     picked: list[int] = []
-    for i in s.order[s.km_known[s.order] >= min_km_from_known]:
+    for i in s.order[ok[s.order]]:
         if picked and np.hypot(*(s.xy[picked] - s.xy[i]).T).min() < min_spacing_km * 1000:
             continue
         picked.append(i)
@@ -241,6 +263,8 @@ LAYERS = {
     "uncertainty": (f"{MODEL}_pct_sd", "Spread of percentile across fold models", "magma", (0, 30)),
     "baseline": ("baseline_pct", "Knowledge-driven baseline percentile", "viridis", (0, 100)),
     **{k: (f"comp_{k}", f"Baseline {k} component strength (0-1)", "cividis", (0, 1)) for k in COMPONENTS},
+    "ga_comprehensive": ("ga_comprehensive_pct", "Geoscience Australia's comprehensive map, percentile (comparison only)",
+                         "viridis", (0, 100)),
 }
 
 
@@ -281,8 +305,18 @@ def layers(request: Request):
 def layer_png(name: str, request: Request):
     if name not in LAYERS:
         raise HTTPException(404, f"unknown layer '{name}'; choose from {sorted(LAYERS)}")
-    return Response(render(st(request).ex, name)[0], media_type="image/png",
-                    headers={"Cache-Control": "public, max-age=3600"})
+    return Response(render(st(request).ex, name)[0], media_type="image/png")
+
+
+@app.get("/layers/deposits.geojson")
+def deposits(request: Request):
+    """Known IOCG deposits as GeoJSON points ([lon, lat]); in_grid=False lies outside the study grid."""
+    return st(request).deposits
+
+
+@app.get("/", include_in_schema=False)
+def index():
+    return FileResponse(STATIC / "index.html")
 
 
 # ---------- AI analyst (filled in later) ----------
