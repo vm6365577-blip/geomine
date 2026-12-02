@@ -75,7 +75,8 @@ def test_layers_are_pngs_with_bounds(client):
     assert r.status_code == 200 and r.headers["content-type"] == "image/png" and r.content[:4] == b"\x89PNG"
 
 
-def test_ask_without_analyst_degrades_gracefully(client):
+def test_ask_without_analyst_degrades_gracefully(client, monkeypatch):
+    monkeypatch.delenv("LLM_API_KEY", raising=False)
     r = client.post("/ask", json={"question": "Where should we drill?"})
     assert r.status_code == 200 and r.json()["available"] is False
     assert client.post("/ask", json={"question": ""}).status_code == 422
@@ -112,3 +113,16 @@ def test_ga_layer_is_whole_region_percentile(client):
     assert "ga_comprehensive" in {l["name"] for l in client.get("/layers").json()}
     r = client.get("/layers/ga_comprehensive.png")
     assert r.status_code == 200 and r.content[:4] == b"\x89PNG"
+
+
+def test_compare_with_ga_uses_percentiles(client):
+    c = client.get("/compare", params=CLONCURRY).json()
+    assert 0 <= c["ga_percentile"] <= 100 and set(c["components"]) == {"source", "energy", "pathway", "deposition"}
+    assert all(0 <= v["ours"] <= 100 and 0 <= v["ga"] <= 100 for v in c["components"].values())
+
+
+def test_area_summary_best_cell_is_inside(client):
+    a = client.get("/area", params={"bbox": "139.0,-21.2,140.0,-20.2"}).json()
+    assert a["n_cells"] > 100 and 139.0 <= a["best"]["lon"] <= 140.0 and -21.2 <= a["best"]["lat"] <= -20.2
+    assert a["best"]["percentile"] >= a["mean_percentile"]
+    assert client.get("/area", params={"bbox": "150,-40,151,-39"}).status_code == 404

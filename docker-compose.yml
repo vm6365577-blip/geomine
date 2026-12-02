@@ -1,8 +1,11 @@
 services:
   api:
     build: .
+    env_file:
+      - path: .env
+        required: false
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"  # local only: /ask spends your LLM quota
     volumes:
       - ./data:/app/data
       - ./reports:/app/reports

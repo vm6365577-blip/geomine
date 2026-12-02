@@ -15,12 +15,13 @@ import pandas as pd
 from PIL import Image
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from pyproj import Transformer
 from rasterio.transform import from_origin
 from rasterio.warp import Resampling, calculate_default_transform, reproject
 from scipy.spatial import cKDTree
 
+from . import analyst
 from . import grid as gridmod
 from .explain import MODEL, MODEL_VERSION, ROOT, Explainer
 from .models import COMPONENTS
@@ -58,7 +59,7 @@ class Driver(BaseModel):
     layer: str
     component: str
     text: str
-    score_drop_if_absent: float
+    score_falls_by_if_absent: float
 
 
 class Coverage(BaseModel):
@@ -108,14 +109,53 @@ class Layer(BaseModel):
     value_range: list[float]
 
 
+class Comparison(BaseModel):
+    cell_id: str
+    lat: float
+    lon: float
+    our_percentile: float
+    ga_percentile: float = Field(description="GA comprehensive final map, ranked over the region")
+    components: dict[str, dict[str, float]] = Field(
+        description="Per component: our baseline component and GA's component, both as region percentiles")
+    largest_input_gap: dict = Field(description="Component where our input and GA's differ most (ours - GA)")
+    our_contribution_points: dict[str, float] = Field(
+        description="Score points (0-100 scale, not percent) each component adds in our model (Shapley)")
+    note: str
+
+
+class Area(BaseModel):
+    bbox: list[float]
+    n_cells: int
+    mean_percentile: float
+    share_in_top_10pct: float = Field(description="Percent of the area's cells in the region's top 10%")
+    best: Cell
+    mean_components: dict[str, float]
+
+
 class AskRequest(BaseModel):
     question: str = Field(min_length=1, max_length=1000)
+    lat: float | None = Field(None, ge=-90, le=90, description="Selected map cell, so 'this cell' has a meaning")
+    lon: float | None = Field(None, ge=-180, le=180)
+
+    @model_validator(mode="after")
+    def both_or_neither(self):
+        if (self.lat is None) != (self.lon is None):
+            raise ValueError("send lat and lon together, or neither")
+        return self
+
+
+class ToolCall(BaseModel):
+    name: str
+    arguments: dict
+    result: dict | list
 
 
 class AskResponse(BaseModel):
     available: bool
     answer: str | None
     message: str
+    tool_calls: list[ToolCall] = []
+    grounding: dict | None = Field(None, description="Numbers in the answer checked against tool outputs")
 
 
 # ---------- state loaded once ----------
@@ -127,7 +167,10 @@ class State:
         # GA's final map, ranked over the whole region; for display and comparison only, never a model input.
         ga = pd.read_parquet(ROOT / "data/processed/ga_maps.parquet")
         assert (ga.cell_id.values == g.cell_id.values).all()
-        s["ga_comprehensive_pct"] = (100 * ga.ga_comprehensive_final.rank(pct=True)).astype("float32").to_numpy()
+        pct = lambda v: (100 * v.rank(pct=True)).astype("float32").to_numpy()
+        s["ga_comprehensive_pct"] = pct(ga.ga_comprehensive_final)
+        for k in COMPONENTS:  # percentiles, because GA's and our raw component scales differ a lot
+            s[f"ga_{k}_pct"], s[f"comp_{k}_pct"] = pct(ga[f"ga_comprehensive_{k}"]), pct(s[f"comp_{k}"])
         dep = pd.read_parquet(ROOT / "data/interim/deposits_iocg_all.parquet")
         in_grid = set(pd.read_parquet(ROOT / "data/interim/deposits_iocg.parquet").name)
         self.deposits = {"type": "FeatureCollection", "features": [
@@ -141,6 +184,16 @@ class State:
         self.xy = np.c_[g.x, g.y]
         # Best first; ties broken by cell order so results are repeatable.
         self.order = np.lexsort((np.arange(len(s)), -s[f"{MODEL}_score"].to_numpy()))
+
+    def in_bbox(self, bbox: str) -> np.ndarray:
+        try:
+            west, south, east, north = (float(v) for v in bbox.split(","))
+        except ValueError:
+            raise HTTPException(422, "bbox must be four numbers: west,south,east,north")
+        if not (west < east and south < north):
+            raise HTTPException(422, "bbox needs west < east and south < north")
+        g = self.ex.grid
+        return g.lon.between(west, east).to_numpy() & g.lat.between(south, north).to_numpy()
 
     def lookup(self, lat: float, lon: float) -> int:
         i = self.ex.cell_index(lat, lon)
@@ -199,8 +252,10 @@ def meta(request: Request):
 
 @app.get("/cell", response_model=Cell)
 def cell(request: Request, lat: float = Lat, lon: float = Lon):
-    s = st(request)
-    i = s.lookup(lat, lon)
+    return cell_at(st(request), st(request).lookup(lat, lon))
+
+
+def cell_at(s: State, i: int) -> Cell:
     r, g = s.ex.scores.iloc[i], s.ex.grid.iloc[i]
     return Cell(cell_id=g.cell_id, lat=round(float(g.lat), 4), lon=round(float(g.lon), 4),
                 score=round(float(r[f"{MODEL}_score"]), 2), percentile=round(float(r[f"{MODEL}_pct"]), 1),
@@ -229,14 +284,7 @@ def targets(request: Request,
     s = st(request)
     ok = s.km_known >= min_km_from_known
     if bbox is not None:
-        try:
-            west, south, east, north = (float(v) for v in bbox.split(","))
-        except ValueError:
-            raise HTTPException(422, "bbox must be four numbers: west,south,east,north")
-        if not (west < east and south < north):
-            raise HTTPException(422, "bbox needs west < east and south < north")
-        g = s.ex.grid
-        ok &= g.lon.between(west, east).to_numpy() & g.lat.between(south, north).to_numpy()
+        ok &= s.in_bbox(bbox)
     picked: list[int] = []
     for i in s.order[ok[s.order]]:
         if picked and np.hypot(*(s.xy[picked] - s.xy[i]).T).min() < min_spacing_km * 1000:
@@ -255,6 +303,43 @@ def targets(request: Request,
                           nearest_known=str(s.dep_names[s.nearest_known[i]]),
                           confidence=s.ex.coverage(i)["confidence"], reason=reason))
     return out
+
+
+BBOX = Query(description="west,south,east,north in degrees", examples=["134.2,-20.2,135.2,-19.2"])
+
+
+@app.get("/area", response_model=Area)
+def area(request: Request, bbox: str = BBOX):
+    """Summary of the main model over a box: how much of it ranks high, and its best cell."""
+    s = st(request)
+    m = s.in_bbox(bbox)
+    if not m.any():
+        raise HTTPException(404, "no grid cells inside this bbox")
+    sc = s.ex.scores[m]
+    pct = sc[f"{MODEL}_pct"]
+    return Area(bbox=[float(v) for v in bbox.split(",")], n_cells=int(m.sum()),
+                mean_percentile=round(float(pct.mean()), 1), share_in_top_10pct=round(float(100 * (pct >= 90).mean()), 1),
+                best=cell_at(s, int(np.flatnonzero(m)[np.argmax(pct.to_numpy())])),
+                mean_components={k: round(float(sc[f"comp_{k}"].mean()), 3) for k in COMPONENTS})
+
+
+@app.get("/compare", response_model=Comparison)
+def compare(request: Request, lat: float = Lat, lon: float = Lon):
+    """Our score against Geoscience Australia's comprehensive map at one cell (comparison only)."""
+    s = st(request)
+    i = s.lookup(lat, lon)
+    r, g = s.ex.scores.iloc[i], s.ex.grid.iloc[i]
+    comps = {k: {"ours": round(float(r[f"comp_{k}_pct"]), 1), "ga": round(float(r[f"ga_{k}_pct"]), 1)} for k in COMPONENTS}
+    gap = max(comps, key=lambda k: abs(comps[k]["ours"] - comps[k]["ga"]))
+    phi = s.ex.component_shapley(s.ex.X[i:i + 1])[0]
+    return Comparison(cell_id=g.cell_id, lat=round(float(g.lat), 4), lon=round(float(g.lon), 4),
+                      our_percentile=round(float(r[f"{MODEL}_pct"]), 1), ga_percentile=round(float(r.ga_comprehensive_pct), 1),
+                      components=comps,
+                      largest_input_gap={"component": gap, "ours_minus_ga": round(comps[gap]["ours"] - comps[gap]["ga"], 1)},
+                      our_contribution_points={k: round(float(v), 2) for k, v in zip(COMPONENTS, phi)},
+                      note="Component values compare the two maps' inputs, as region percentiles. Where they are close, "
+                           "the gap in the final percentile comes from how each map weights the components: ours learned "
+                           "its weights from known deposits (our_contribution_points), GA's used expert weights.")
 
 
 # ---------- map layers ----------
@@ -319,9 +404,8 @@ def index():
     return FileResponse(STATIC / "index.html")
 
 
-# ---------- AI analyst (filled in later) ----------
+# ---------- AI analyst ----------
 @app.post("/ask", response_model=AskResponse)
 def ask(body: AskRequest):
-    # shortcut: placeholder until the grounded analyst exists; the rest of the API works without it.
-    return AskResponse(available=False, answer=None,
-                       message="The AI analyst is not configured yet. Use /cell, /explain and /targets directly.")
+    """Grounded analyst: an LLM answers using only this API's tools; numbers are checked afterwards."""
+    return analyst.ask(app, body.question, body.lat, body.lon)

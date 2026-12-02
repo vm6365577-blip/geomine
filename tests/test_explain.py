@@ -38,7 +38,7 @@ def test_explain_response_is_consistent(ex):
     assert abs(e["lat"] + 20.70) < 0.02 and abs(e["lon"] - 140.50) < 0.02
     assert sum(e["contributions"].values()) == pytest.approx(e["score"] - e["reference_score"], abs=0.05)
     assert 0 <= e["percentile"] <= 100 and len(e["top_drivers"]) <= 3
-    drops = [d["score_drop_if_absent"] for d in e["driver_detail"]]
+    drops = [d["score_falls_by_if_absent"] for d in e["driver_detail"]]
     assert drops == sorted(drops, reverse=True)
     assert e["coverage"]["confidence"] in {"high", "medium", "low"}
 

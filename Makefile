@@ -1,6 +1,6 @@
 PY ?= .venv/bin/python
 
-.PHONY: all setup data models test serve
+.PHONY: all setup data models test serve eval
 
 all: setup data models
 
@@ -29,5 +29,10 @@ test:
 	$(PY) -m pytest -q
 
 # API + map on http://localhost:8000 (map at /, interactive API docs at /docs)
+# .env (if present) supplies LLM_API_KEY for the analyst; everything else runs without it.
 serve:
 	$(PY) -m uvicorn src.geomine.api:app --port 8000
+
+# Part 7: the ten acceptance questions against the live LLM (needs LLM_API_KEY); not part of `all`
+eval:
+	$(PY) -m eval.run_eval

@@ -126,7 +126,7 @@ class Explainer:
         drop = self.predict(x[None, :])[0] - self.predict(trials)
         order = np.argsort(-drop)[:top]
         return [{"layer": self.columns[on[j]], "component": component_of(self.columns[on[j]]),
-                 "text": describe(self.columns[on[j]], float(x[on[j]])), "score_drop_if_absent": round(float(drop[j]), 2)}
+                 "text": describe(self.columns[on[j]], float(x[on[j]])), "score_falls_by_if_absent": round(float(drop[j]), 2)}
                 for j in order if drop[j] > 0]
 
     def coverage(self, i: int) -> dict:
