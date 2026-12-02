@@ -29,6 +29,14 @@ def test_meta_reports_spatial_validation_only(client):
     assert "CC BY 4.0" in m["attribution"]
 
 
+def test_every_json_route_has_a_typed_response(client):
+    spec = client.get("/openapi.json").json()
+    untyped = [p for p, ops in spec["paths"].items() for op in ops.values()
+               if (sch := op["responses"]["200"].get("content", {}).get("application/json", {}).get("schema")) is not None
+               and not (sch.get("$ref") or sch.get("items"))]
+    assert untyped == ["/layers/deposits.geojson"]  # GeoJSON keeps its standard shape; everything else is typed
+
+
 def test_cell_at_cloncurry(client):
     c = client.get("/cell", params=CLONCURRY).json()
     assert abs(c["lat"] + 20.70) < 0.02 and abs(c["lon"] - 140.50) < 0.02

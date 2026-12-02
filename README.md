@@ -28,7 +28,7 @@ The app works fully without an LLM key. Only the analyst panel then reports that
 ## Tests and evaluation
 
 ```bash
-make test                 # 64 tests; they read the built data, so run `make all` first
+make test                 # 65 tests; they read the built data, so run `make all` first
 make eval                 # the ten analyst acceptance questions against the live LLM (needs LLM_API_KEY)
 ```
 

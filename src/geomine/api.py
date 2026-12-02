@@ -38,6 +38,44 @@ class Health(BaseModel):
     n_cells: int
 
 
+class Bounds(BaseModel):
+    west: float
+    south: float
+    east: float
+    north: float
+
+
+class GridInfo(BaseModel):
+    crs_analysis: str
+    crs_input: str
+    cell_km: float
+    n_cells: int
+    bounds: Bounds
+
+
+class Labels(BaseModel):
+    positive_cells: int
+    known_iocg_deposits_incl_outside_grid: int
+
+
+class Validation(BaseModel):
+    scheme: str
+    results: list[dict[str, float | int | str | None]] = Field(
+        description="One row per model: AUC, capture at 5/10/20% of area, fold spread (spatial CV only)")
+
+
+class Meta(BaseModel):
+    model_version: str
+    main_model: str
+    grid: GridInfo
+    components: list[str]
+    features: list[str]
+    labels: Labels
+    validation: Validation
+    sources: list[str]
+    attribution: str
+
+
 class Baseline(BaseModel):
     score: float
     percentile: float
@@ -225,7 +263,7 @@ def health(request: Request):
     return Health(status="ok", model_version=MODEL_VERSION, n_cells=len(st(request).ex.grid))
 
 
-@app.get("/meta")
+@app.get("/meta", response_model=Meta)
 def meta(request: Request):
     s = st(request)
     g = s.ex.grid
