@@ -4,6 +4,8 @@
 
 GeoMine ranks every 2 km cell of the Tennant Creek – Mount Isa region by how much it looks like the places where iron oxide copper-gold (IOCG) deposits have been found. It turns Geoscience Australia's 31 mineral-system proxy rasters (source, energy, pathway, deposition) into one feature table. It then trains a monotone gradient-boosting model against the 29 grid cells that hold known IOCG deposits, and validates it with 50 km spatial block cross-validation. On held-out blocks the main model reaches AUC 0.949 and finds 26 of the 29 deposit cells in the top 10% of the area; Geoscience Australia's own map finds 16. Every cell's score is split exactly into the four mineral-system components. A FastAPI service serves scores, explanations and targets to a satellite map, and an AI analyst answers questions using only the API's own results, with every number checked.
 
+The validation report is in [REPORT.md](REPORT.md). It covers the data inventory, labels, method, results, top 10 targets and failure analysis.
+
 Contains data from Geoscience Australia, licensed under CC BY 4.0.
 
 ## Setup
