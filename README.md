@@ -13,7 +13,7 @@ Contains data from Geoscience Australia, licensed under CC BY 4.0.
 You need `make`, [uv](https://docs.astral.sh/uv/) (it fetches Python 3.12), an internet connection and about 5 GB of free disk.
 
 ```bash
-git clone <repo-url> geomine && cd geomine
+git clone https://github.com/vm6365577-blip/geomine.git && cd geomine
 make all                  # venv, downloads both GA files, builds grid, labels, features, models, reports (~10 min)
 cp .env.example .env      # optional: add LLM_API_KEY to switch on the AI analyst
 make serve                # map at http://localhost:8000, API docs at http://localhost:8000/docs
